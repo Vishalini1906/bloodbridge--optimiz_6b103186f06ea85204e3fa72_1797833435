@@ -1,0 +1,399 @@
+{% extends "base.html" %}
+
+{% block title %}{{ dashboard_role or 'Operations' }} Dashboard — BloodBridge{% endblock %}
+
+{% block body %}
+<section class="workspace-section">
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert-banner {{ 'alert-success' if category == 'success' else 'alert-error' }}" role="{{ 'status' if category == 'success' else 'alert' }}">
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="workspace-header">
+            <div>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.65rem;">
+                    <span class="eyebrow" style="margin-bottom: 0;">{{ dashboard_role or 'Operations' }} Portal</span>
+                    <span class="sample-badge">Sample Demonstration Data</span>
+                </div>
+                <h1>{{ dashboard_role or 'Blood Resource' }} Dashboard</h1>
+                <p>
+                    {% if user_name %}
+                        Signed in as <strong>{{ user_name }}</strong> ({{ dashboard_role }}).
+                    {% endif %}
+                    Monitor blood bank inventory, track active hospital requests, and coordinate donor dispatches.
+                </p>
+            </div>
+            <div class="workspace-actions">
+                <a href="{{ url_for('request_blood') }}" class="btn btn-primary">+ New Blood Request</a>
+                <form action="{{ url_for('logout') }}" method="POST" style="margin: 0;">
+                    <button type="submit" class="btn btn-secondary">Sign Out</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <article class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-title">Total Available Units</span>
+                    <span class="kpi-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="kpi-number">189</div>
+                <div class="kpi-meta">Across 8 ABO/Rh blood groups (Sample)</div>
+            </article>
+
+            <article class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-title">Active Blood Requests</span>
+                    <span class="kpi-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="kpi-number">14</div>
+                <div class="kpi-meta">3 marked critical priority (Sample)</div>
+            </article>
+
+            <article class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-title">Verified Donors</span>
+                    <span class="kpi-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="kpi-number">2,480</div>
+                <div class="kpi-meta">412 eligible in local region (Sample)</div>
+            </article>
+
+            <article class="kpi-card">
+                <div class="kpi-top">
+                    <span class="kpi-title">Requests Fulfilled</span>
+                    <span class="kpi-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="kpi-number">96.4%</div>
+                <div class="kpi-meta">30-day fulfillment rate (Sample)</div>
+            </article>
+        </div>
+
+        <div class="dashboard-main-grid">
+            <div>
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <h2>Blood Inventory by Group</h2>
+                        <span class="sample-badge">Sample Stock Levels</span>
+                    </div>
+
+                    <div class="inventory-grid">
+                        <div class="inventory-tile">
+                            <div class="inventory-tile-top">
+                                <span class="blood-type-badge">O+</span>
+                                <span class="status-pill available">Healthy</span>
+                            </div>
+                            <div class="inventory-units">54 units</div>
+                            <div class="stock-bar"><div class="stock-fill" style="width: 88%;"></div></div>
+                        </div>
+
+                        <div class="inventory-tile">
+                            <div class="inventory-tile-top">
+                                <span class="blood-type-badge">O&minus;</span>
+                                <span class="status-pill critical">Critical</span>
+                            </div>
+                            <div class="inventory-units">6 units</div>
+                            <div class="stock-bar"><div class="stock-fill critical" style="width: 18%;"></div></div>
+                        </div>
+
+                        <div class="inventory-tile">
+                            <div class="inventory-tile-top">
+                                <span class="blood-type-badge">A+</span>
+                                <span class="status-pill available">Healthy</span>
+                            </div>
+                            <div class="inventory-units">42 units</div>
+                            <div class="stock-bar"><div class="stock-fill" style="width: 76%;"></div></div>
+                        </div>
+
+                        <div class="inventory-tile">
+                            <div class="inventory-tile-top">
+                                <span class="blood-type-badge">A&minus;</span>
+                                <span class="status-pill low">Low</span>
+                            </div>
+                            <div class="inventory-units">8 units</div>
+                            <div class="stock-bar"><div class="stock-fill low" style="width: 28%;"></div></div>
+                        </div>
+
+                        <div class="inventory-tile">
+                            <div class="inventory-tile-top">
+                                <span class="blood-type-badge">B+</span>
+                                <span class="status-pill available">Healthy</span>
+                            </div>
+                            <div class="inventory-units">35 units</div>
+                            <div class="stock-bar"><div class="stock-fill" style="width: 68%;"></div></div>
+                        </div>
+
+                        <div class="inventory-tile">
+                            <div class="inventory-tile-top">
+                                <span class="blood-type-badge">B&minus;</span>
+                                <span class="status-pill available">Healthy</span>
+                            </div>
+                            <div class="inventory-units">14 units</div>
+                            <div class="stock-bar"><div class="stock-fill" style="width: 52%;"></div></div>
+                        </div>
+
+                        <div class="inventory-tile">
+                            <div class="inventory-tile-top">
+                                <span class="blood-type-badge">AB+</span>
+                                <span class="status-pill available">Healthy</span>
+                            </div>
+                            <div class="inventory-units">19 units</div>
+                            <div class="stock-bar"><div class="stock-fill" style="width: 60%;"></div></div>
+                        </div>
+
+                        <div class="inventory-tile">
+                            <div class="inventory-tile-top">
+                                <span class="blood-type-badge">AB&minus;</span>
+                                <span class="status-pill low">Low</span>
+                            </div>
+                            <div class="inventory-units">11 units</div>
+                            <div class="stock-bar"><div class="stock-fill low" style="width: 34%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <h2 id="requests-table-heading">
+                            {% if dashboard_role == 'Admin' %}
+                                All Submitted Blood Requests
+                            {% elif dashboard_role == 'Recipient' %}
+                                My Submitted Blood Requests
+                            {% else %}
+                                Recent Blood Requests (Sample)
+                            {% endif %}
+                        </h2>
+                        {% if dashboard_role == 'Recipient' %}
+                            <a href="{{ url_for('request_blood') }}" class="form-link">Submit Request &rarr;</a>
+                        {% elif dashboard_role == 'Admin' %}
+                            <span class="sample-badge">{{ blood_requests|length }} Total</span>
+                        {% else %}
+                            <span class="sample-badge">Sample Data</span>
+                        {% endif %}
+                    </div>
+
+                    {% if dashboard_role in ['Admin', 'Recipient'] %}
+                        {% if blood_requests %}
+                        <div tabindex="0" role="region" aria-labelledby="requests-table-heading" class="table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Request ID</th>
+                                        <th>Patient</th>
+                                        <th>Hospital &amp; Location</th>
+                                        <th>Blood Group</th>
+                                        <th>Units</th>
+                                        <th>Contact</th>
+                                        <th>Urgency</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for req in blood_requests %}
+                                    <tr>
+                                        <th>{{ req.request_id }}</th>
+                                        <td data-label="Patient">
+                                            {{ req.patient_name }}
+                                            {% if req.description %}
+                                                <div class="field-hint">{{ req.description }}</div>
+                                            {% endif %}
+                                        </td>
+                                        <td data-label="Hospital">{{ req.hospital_name }} &middot; {{ req.location }}</td>
+                                        <td data-label="Blood Group"><strong>{{ req.blood_group }}</strong></td>
+                                        <td data-label="Units">{{ req.units }}</td>
+                                        <td data-label="Contact">{{ req.contact_number }}</td>
+                                        <td data-label="Urgency">
+                                            <span class="status-pill {{ 'critical' if req.urgency == 'Emergency' else ('low' if req.urgency == 'Urgent' else 'available') }}">
+                                                {{ req.urgency }}
+                                            </span>
+                                        </td>
+                                        <td data-label="Status"><span class="status-pill low">{{ req.status }}</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="demo-notice" style="margin-bottom: 0;">
+                            <span>
+                                No blood requests have been submitted yet.
+                                {% if dashboard_role == 'Recipient' %}
+                                    <a href="{{ url_for('request_blood') }}" class="form-link">Submit your first blood request &rarr;</a>
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                    <div tabindex="0" role="region" aria-labelledby="requests-table-heading" class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Request ID</th>
+                                    <th>Hospital / Facility</th>
+                                    <th>Blood Group</th>
+                                    <th>Units</th>
+                                    <th>Urgency</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th>REQ-1042</th>
+                                    <td data-label="Hospital">City General Trauma</td>
+                                    <td data-label="Blood Group"><strong>O&minus;</strong></td>
+                                    <td data-label="Units">3</td>
+                                    <td data-label="Urgency"><span class="status-pill critical">Emergency</span></td>
+                                    <td data-label="Status">Pending</td>
+                                </tr>
+                                <tr>
+                                    <th>REQ-1041</th>
+                                    <td data-label="Hospital">St. Jude Medical Center</td>
+                                    <td data-label="Blood Group"><strong>A&minus;</strong></td>
+                                    <td data-label="Units">2</td>
+                                    <td data-label="Urgency"><span class="status-pill low">Urgent</span></td>
+                                    <td data-label="Status">Pending</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <h2 id="donors-table-heading">Donor Information</h2>
+                        <span class="sample-badge">Sample Donor Directory</span>
+                    </div>
+
+                    <div tabindex="0" role="region" aria-labelledby="donors-table-heading" class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Donor ID</th>
+                                    <th>Name</th>
+                                    <th>Blood Group</th>
+                                    <th>City</th>
+                                    <th>Last Donation</th>
+                                    <th>Availability</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th>DNR-2081</th>
+                                    <td data-label="Name">Priya Sharma</td>
+                                    <td data-label="Blood Group"><strong>O&minus;</strong></td>
+                                    <td data-label="City">Bengaluru</td>
+                                    <td data-label="Last Donation">94 days ago</td>
+                                    <td data-label="Availability"><span class="status-pill available">Eligible</span></td>
+                                </tr>
+                                <tr>
+                                    <th>DNR-2074</th>
+                                    <td data-label="Name">Arjun Mehta</td>
+                                    <td data-label="Blood Group"><strong>A+</strong></td>
+                                    <td data-label="City">Hyderabad</td>
+                                    <td data-label="Last Donation">120 days ago</td>
+                                    <td data-label="Availability"><span class="status-pill available">Eligible</span></td>
+                                </tr>
+                                <tr>
+                                    <th>DNR-2068</th>
+                                    <td data-label="Name">Neha Kulkarni</td>
+                                    <td data-label="Blood Group"><strong>B+</strong></td>
+                                    <td data-label="City">Pune</td>
+                                    <td data-label="Last Donation">32 days ago</td>
+                                    <td data-label="Availability"><span class="status-pill low">Cooldown</span></td>
+                                </tr>
+                                <tr>
+                                    <th>DNR-2055</th>
+                                    <td data-label="Name">Rohan Verma</td>
+                                    <td data-label="Blood Group"><strong>AB&minus;</strong></td>
+                                    <td data-label="City">Chennai</td>
+                                    <td data-label="Last Donation">148 days ago</td>
+                                    <td data-label="Availability"><span class="status-pill available">Eligible</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <aside>
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <h2>Quick Actions</h2>
+                    </div>
+                    <div class="quick-actions-list">
+                        <a href="{{ url_for('request_blood') }}" class="quick-action-link">
+                            <span>Create Emergency Request</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                        <a href="{{ url_for('register') }}" class="quick-action-link">
+                            <span>Register New Donor</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                        <a href="{{ url_for('login') }}" class="quick-action-link">
+                            <span>Switch Account / Sign In</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                        <a href="{{ url_for('home') }}" class="quick-action-link">
+                            <span>Return to Homepage</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <h2>AWS Stack Overview</h2>
+                        <span class="sample-badge">UI Preview</span>
+                    </div>
+                    <div class="aws-status-list">
+                        <div class="aws-service-row">
+                            <div>
+                                <strong>AWS EC2</strong>
+                                <span>Flask App Compute Tier</span>
+                            </div>
+                            <span class="status-pill available">Configured</span>
+                        </div>
+                        <div class="aws-service-row">
+                            <div>
+                                <strong>Amazon DynamoDB</strong>
+                                <span>Donors &amp; Requests Tables</span>
+                            </div>
+                            <span class="status-pill available">Ready</span>
+                        </div>
+                        <div class="aws-service-row">
+                            <div>
+                                <strong>AWS IAM</strong>
+                                <span>Role-Based Access Policies</span>
+                            </div>
+                            <span class="status-pill available">Active</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}
