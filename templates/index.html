@@ -1,0 +1,360 @@
+{% extends "base.html" %}
+
+{% block title %}BloodBridge — Optimizing Blood Resources & Emergency Care{% endblock %}
+
+{% block body %}
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-content">
+            <span class="eyebrow">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                AWS Cloud Blood Resource Platform
+            </span>
+            <h1 class="hero-title">
+                Every drop tracked.<br>
+                <span class="text-accent">Every life bridged in time.</span>
+            </h1>
+            <p class="hero-description">
+                BloodBridge connects verified blood donors, hospital blood banks, and emergency care teams
+                on a unified cloud platform—reducing response delays and optimizing life-saving inventory
+                with AWS EC2, DynamoDB, and IAM security.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-primary btn-lg" href="{{ url_for('register') }}">
+                    Donate Blood
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                    </svg>
+                </a>
+                <a class="btn btn-secondary btn-lg" href="{{ url_for('request_blood') }}">
+                    Request Blood
+                </a>
+            </div>
+
+            <div class="hero-trust-row">
+                <div class="trust-metric">
+                    <span class="trust-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <strong>24/7 Emergency Routing</strong>
+                        <span>Priority hospital dispatch</span>
+                    </div>
+                </div>
+                <div class="trust-metric">
+                    <span class="trust-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <strong>IAM-Protected Access</strong>
+                        <span>Role-based cloud security</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Sample BloodBridge resource availability preview">
+            <div class="floating-badge floating-badge-top">
+                <span class="floating-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                </span>
+                <div>
+                    <strong>Donor Verified</strong>
+                    <span>O&minus; &amp; A+ Ready (Sample)</span>
+                </div>
+            </div>
+
+            <div class="hero-dashboard-card">
+                <div class="visual-card-header">
+                    <div class="visual-card-title">
+                        <span class="live-indicator" aria-hidden="true"></span>
+                        <h2>Blood Bank Inventory</h2>
+                    </div>
+                    <span class="sample-badge">Sample Preview</span>
+                </div>
+
+                <div class="blood-group-mini-grid">
+                    <div class="blood-chip">
+                        <span class="type">A+</span>
+                        <span class="units">42 units</span>
+                    </div>
+                    <div class="blood-chip urgent">
+                        <span class="type">O&minus;</span>
+                        <span class="units">6 units</span>
+                    </div>
+                    <div class="blood-chip">
+                        <span class="type">B+</span>
+                        <span class="units">35 units</span>
+                    </div>
+                    <div class="blood-chip">
+                        <span class="type">AB+</span>
+                        <span class="units">19 units</span>
+                    </div>
+                    <div class="blood-chip">
+                        <span class="type">O+</span>
+                        <span class="units">54 units</span>
+                    </div>
+                    <div class="blood-chip urgent">
+                        <span class="type">A&minus;</span>
+                        <span class="units">8 units</span>
+                    </div>
+                    <div class="blood-chip">
+                        <span class="type">B&minus;</span>
+                        <span class="units">14 units</span>
+                    </div>
+                    <div class="blood-chip">
+                        <span class="type">AB&minus;</span>
+                        <span class="units">11 units</span>
+                    </div>
+                </div>
+
+                <div class="visual-alert-banner">
+                    <div class="visual-alert-info">
+                        <strong>Priority Need: O&minus; Universal Donor</strong>
+                        <span>City General Trauma Unit &middot; 3 units requested</span>
+                    </div>
+                    <a href="{{ url_for('request_blood') }}" class="btn btn-primary btn-sm">Respond</a>
+                </div>
+
+                <div class="visual-card-footer">
+                    <span>Synced via DynamoDB</span>
+                    <a href="{{ url_for('dashboard') }}" class="form-link">Open Dashboard &rarr;</a>
+                </div>
+            </div>
+
+            <div class="floating-badge floating-badge-bottom">
+                <span class="floating-icon crimson" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                    </svg>
+                </span>
+                <div>
+                    <strong>1 Donation = 3 Lives</strong>
+                    <span>Whole blood &amp; platelets</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="stats-section" aria-labelledby="stats-heading">
+    <div class="container">
+        <div class="stats-header-bar">
+            <h2 id="stats-heading">Platform Impact Overview</h2>
+            <span class="sample-badge">Sample Demonstration Data</span>
+        </div>
+
+        <div class="stats-grid">
+            <article class="stat-card reveal">
+                <div class="stat-value">2,480+</div>
+                <div class="stat-label">Registered Donors</div>
+                <div class="stat-sub">Sample verified donor profiles</div>
+            </article>
+            <article class="stat-card reveal">
+                <div class="stat-value">1,140</div>
+                <div class="stat-label">Blood Requests Fulfilled</div>
+                <div class="stat-sub">Sample hospital &amp; urgent dispatches</div>
+            </article>
+            <article class="stat-card reveal">
+                <div class="stat-value">3,420+</div>
+                <div class="stat-label">Lives Supported</div>
+                <div class="stat-sub">Estimated up to 3 lives per donation</div>
+            </article>
+            <article class="stat-card reveal">
+                <div class="stat-value">18 min</div>
+                <div class="stat-label">Avg. Match Time</div>
+                <div class="stat-sub">Sample emergency coordination target</div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="how-it-works">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">How BloodBridge Works</span>
+            <h2>Streamlined coordination from donor to hospital</h2>
+            <p>Built to eliminate manual phone trees and fragmented spreadsheets during critical medical moments.</p>
+        </div>
+
+        <div class="steps-grid">
+            <article class="step-card reveal">
+                <div class="step-top">
+                    <span class="step-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>
+                        </svg>
+                    </span>
+                    <span class="step-num">Step 01</span>
+                </div>
+                <h3>Register &amp; Verify Profile</h3>
+                <p>Donors and hospital coordinators create a secure account with blood group, city, and availability status.</p>
+            </article>
+
+            <article class="step-card reveal">
+                <div class="step-top">
+                    <span class="step-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                        </svg>
+                    </span>
+                    <span class="step-num">Step 02</span>
+                </div>
+                <h3>Submit or Match Requests</h3>
+                <p>Care teams submit standard or emergency blood requests specifying blood type, units required, and hospital location.</p>
+            </article>
+
+            <article class="step-card reveal">
+                <div class="step-top">
+                    <span class="step-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>
+                        </svg>
+                    </span>
+                    <span class="step-num">Step 03</span>
+                </div>
+                <h3>Track Inventory &amp; Fulfill</h3>
+                <p>Blood bank teams monitor unit availability on the dashboard and coordinate timely delivery with minimal wastage.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section section-blush" id="benefits">
+    <div class="container">
+        <div class="benefits-emergency-grid">
+            <div class="benefits-panel reveal">
+                <div class="panel-heading">
+                    <span class="eyebrow">Why Donate Blood</span>
+                    <h2>Benefits of becoming a regular donor</h2>
+                    <p>Voluntary blood donation sustains trauma care, surgeries, and chronic treatments while supporting your own wellness.</p>
+                </div>
+
+                <div class="benefit-list">
+                    <div class="benefit-item">
+                        <span class="benefit-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3>Supports Up to Three Patients</h3>
+                            <p>A single whole-blood donation can be separated into red cells, plasma, and platelets for multiple patients.</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit-item">
+                        <span class="benefit-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3>Complimentary Health Screening</h3>
+                            <p>Every donation includes a pre-donation check of hemoglobin levels, pulse, blood pressure, and temperature.</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit-item">
+                        <span class="benefit-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3>Strengthens Community Resilience</h3>
+                            <p>Maintains a safe, ready blood supply so hospitals never face critical shortages during emergencies.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="emergency-panel reveal" id="emergency-info">
+                <div>
+                    <div class="panel-heading">
+                        <span class="eyebrow">Emergency Request Protocol</span>
+                        <h2>Need blood urgently?</h2>
+                        <p>Use the BloodBridge Request Portal to flag critical hospital requirements for immediate coordination.</p>
+                    </div>
+
+                    <div class="emergency-steps">
+                        <div class="emergency-step">
+                            <span class="emergency-step-badge">1</span>
+                            <div>
+                                <strong>Specify Blood Group &amp; Units</strong>
+                                <span>Select the exact ABO/Rh type (or O&minus; for universal emergency) and required unit count.</span>
+                            </div>
+                        </div>
+                        <div class="emergency-step">
+                            <span class="emergency-step-badge">2</span>
+                            <div>
+                                <strong>Set Urgency &amp; Hospital Details</strong>
+                                <span>Mark requests as Critical, Urgent, or Standard with hospital name and ward contact.</span>
+                            </div>
+                        </div>
+                        <div class="emergency-step">
+                            <span class="emergency-step-badge">3</span>
+                            <div>
+                                <strong>Coordinate Rapid Dispatch</strong>
+                                <span>Blood bank coordinators review inventory and notify matching nearby donors.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="emergency-panel-actions">
+                    <a href="{{ url_for('request_blood') }}" class="btn btn-primary">Submit Blood Request &rarr;</a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Check Inventory</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-subtle">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">Cloud Architecture</span>
+            <h2>Engineered for high availability on AWS</h2>
+            <p>BloodBridge leverages scalable AWS infrastructure to keep critical healthcare workflows fast and secure.</p>
+        </div>
+
+        <div class="cloud-grid">
+            <article class="cloud-card reveal">
+                <span class="cloud-tag">Compute &middot; AWS EC2</span>
+                <h3>Elastic Application Hosting</h3>
+                <p>Runs the Flask web application on reliable EC2 compute instances designed to handle sudden emergency traffic spikes.</p>
+            </article>
+            <article class="cloud-card reveal">
+                <span class="cloud-tag">Database &middot; Amazon DynamoDB</span>
+                <h3>Low-Latency NoSQL Storage</h3>
+                <p>Stores donor records, blood inventory levels, and active requests with single-digit millisecond query performance.</p>
+            </article>
+            <article class="cloud-card reveal">
+                <span class="cloud-tag">Security &middot; AWS IAM</span>
+                <h3>Least-Privilege Access Control</h3>
+                <p>Enforces fine-grained IAM roles and policies so only authorized application services can access sensitive blood bank data.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="cta-banner">
+    <div class="container cta-banner-inner">
+        <div>
+            <h2>Ready to make an impact with BloodBridge?</h2>
+            <p>Join our donor network, submit a blood request, or explore the live operations dashboard.</p>
+        </div>
+        <div class="cta-banner-actions">
+            <a href="{{ url_for('register') }}" class="btn btn-light btn-lg">Register as Donor</a>
+            <a href="{{ url_for('request_blood') }}" class="btn btn-outline btn-lg" style="color: #fff; border-color: rgba(255,255,255,0.35);">Request Blood</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

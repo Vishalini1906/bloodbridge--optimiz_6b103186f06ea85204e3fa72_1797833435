@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Register — BloodBridge{% endblock %}
+
+{% block body %}
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-shell">
+            <aside class="auth-aside">
+                <div>
+                    <span class="eyebrow">Donor, Recipient &amp; Admin Registration</span>
+                    <h1>Join the BloodBridge network</h1>
+                    <p>
+                        Register your account so donors, recipients, and blood bank administrators
+                        can coordinate blood resources quickly when every minute matters.
+                    </p>
+                </div>
+
+                <div class="auth-highlights">
+                    <div class="auth-highlight-item">
+                        <div>
+                            <strong>Quick 2-Minute Onboarding</strong>
+                            <span>Provide your name, contact details, and role once.</span>
+                        </div>
+                    </div>
+                    <div class="auth-highlight-item">
+                        <div>
+                            <strong>Secure Password Hashing</strong>
+                            <span>Passwords are hashed with Werkzeug before storage.</span>
+                        </div>
+                    </div>
+                    <div class="auth-highlight-item">
+                        <div>
+                            <strong>DynamoDB-Ready Architecture</strong>
+                            <span>Isolated user storage designed for AWS DynamoDB integration.</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="auth-form-panel">
+                <div class="auth-form-header">
+                    <h2>Create your account</h2>
+                    <p>Fill in your details below to register as a Donor, Recipient, or Admin.</p>
+                </div>
+
+                {% if error %}
+                <div class="alert-banner alert-error" role="alert">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span>{{ error }}</span>
+                </div>
+                {% endif %}
+
+                {% if success %}
+                <div class="alert-banner alert-success" role="status" aria-live="polite">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    <span>{{ success }}</span>
+                </div>
+                {% endif %}
+
+                <form id="register-form" action="{{ url_for('register') }}" method="POST">
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="reg-name">Full Name <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input
+                                type="text"
+                                id="reg-name"
+                                name="full_name"
+                                class="form-control"
+                                placeholder="e.g., Priya Sharma"
+                                autocomplete="name"
+                                value="{{ form_data.get('full_name', '') if form_data else '' }}"
+                                required
+                            >
+                            <span class="error-msg">Please enter your full name.</span>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="reg-role">Account Role <span class="required-mark" aria-hidden="true">*</span></label>
+                            {% set selected_role = form_data.get('role', 'Donor') if form_data else 'Donor' %}
+                            <select id="reg-role" name="role" class="form-control" required>
+                                <option value="">Select role</option>
+                                <option value="Donor" {% if selected_role == 'Donor' %}selected{% endif %}>Donor</option>
+                                <option value="Recipient" {% if selected_role == 'Recipient' %}selected{% endif %}>Recipient</option>
+                                <option value="Admin" {% if selected_role == 'Admin' %}selected{% endif %}>Admin</option>
+                            </select>
+                            <span class="error-msg">Please select an account role.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="reg-email">Email Address <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input
+                                type="email"
+                                id="reg-email"
+                                name="email"
+                                class="form-control"
+                                placeholder="you@example.com"
+                                autocomplete="email"
+                                autocorrect="off"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                value="{{ form_data.get('email', '') if form_data else '' }}"
+                                required
+                            >
+                            <span class="error-msg">Enter a valid email address.</span>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="reg-phone">Phone Number <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input
+                                type="tel"
+                                id="reg-phone"
+                                name="phone"
+                                class="form-control"
+                                placeholder="+91 98765 43210"
+                                autocomplete="tel"
+                                value="{{ form_data.get('phone', '') if form_data else '' }}"
+                                required
+                            >
+                            <span class="error-msg">Please provide a contact phone number.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="reg-blood">Blood Group (Optional)</label>
+                            {% set selected_bg = form_data.get('blood_group', '') if form_data else '' %}
+                            <select id="reg-blood" name="blood_group" class="form-control">
+                                <option value="">Select blood group</option>
+                                {% for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+                                <option value="{{ bg }}" {% if selected_bg == bg %}selected{% endif %}>{{ bg }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="reg-city">City / Region (Optional)</label>
+                            <input
+                                type="text"
+                                id="reg-city"
+                                name="city"
+                                class="form-control"
+                                placeholder="e.g., Bengaluru"
+                                autocomplete="address-level2"
+                                value="{{ form_data.get('city', '') if form_data else '' }}"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="reg-password">Create Password <span class="required-mark" aria-hidden="true">*</span></label>
+                        <span id="reg-pw-hint" class="field-hint">Minimum 8 characters.</span>
+                        <div class="password-wrap">
+                            <input
+                                type="password"
+                                id="reg-password"
+                                name="password"
+                                class="form-control"
+                                placeholder="Create a strong password"
+                                autocomplete="new-password"
+                                minlength="8"
+                                aria-describedby="reg-pw-hint"
+                                required
+                            >
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-toggle-password
+                                aria-controls="reg-password"
+                                aria-pressed="false"
+                                aria-label="Show password"
+                            >
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <span class="error-msg">Password must be at least 8 characters long.</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg form-submit-full">Create Account</button>
+                </form>
+
+                <p class="auth-footer-note">
+                    Already registered?
+                    <a href="{{ url_for('login') }}" class="form-link">Sign in to BloodBridge</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

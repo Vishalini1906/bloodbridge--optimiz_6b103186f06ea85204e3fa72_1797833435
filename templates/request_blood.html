@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Request Blood — BloodBridge{% endblock %}
+
+{% block body %}
+<section class="workspace-section">
+    <div class="container">
+        <div class="workspace-header">
+            <div>
+                <span class="eyebrow">Recipient Blood Request Portal</span>
+                <h1>Request Blood Resources</h1>
+                <p>Submit a patient blood requirement with urgency level, blood group, and hospital details.</p>
+            </div>
+            <div class="workspace-actions">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">View Dashboard</a>
+            </div>
+        </div>
+
+        <div class="request-layout">
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <h2>Blood Request Form</h2>
+                    {% if session.get('user_role') == 'Recipient' %}
+                        <span class="status-pill available">Recipient Verified</span>
+                    {% else %}
+                        <span class="status-pill low">Recipient Sign-In Required</span>
+                    {% endif %}
+                </div>
+
+                {% if not session.get('user_id') %}
+                <div class="demo-notice" role="note">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                    </svg>
+                    <span>Only authenticated Recipients can submit blood requests. <a href="{{ url_for('login') }}" class="form-link">Sign in as a Recipient</a> first.</span>
+                </div>
+                {% elif session.get('user_role') != 'Recipient' %}
+                <div class="alert-banner alert-error" role="alert">
+                    <span>You are signed in as <strong>{{ session.get('user_role') }}</strong>. Only Recipient accounts can submit blood requests.</span>
+                </div>
+                {% endif %}
+
+                {% if error %}
+                <div class="alert-banner alert-error" role="alert">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span>{{ error }}</span>
+                </div>
+                {% endif %}
+
+                {% if success %}
+                <div class="alert-banner alert-success" role="status" aria-live="polite">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    <span>{{ success }}</span>
+                </div>
+                {% endif %}
+
+                <form id="blood-request-form" action="{{ url_for('request_blood') }}" method="POST">
+                    <fieldset class="urgency-fieldset">
+                        <legend>Urgency Level <span class="required-mark" aria-hidden="true">*</span></legend>
+                        {% set selected_urgency = form_data.get('urgency', 'Urgent') if form_data else 'Urgent' %}
+                        <div class="urgency-options">
+                            <label class="urgency-option">
+                                <input type="radio" name="urgency" value="Normal" {% if selected_urgency == 'Normal' %}checked{% endif %} required>
+                                <span class="urgency-card">
+                                    <strong>Normal</strong>
+                                    <span>Scheduled / 24&ndash;48 hrs</span>
+                                </span>
+                            </label>
+                            <label class="urgency-option">
+                                <input type="radio" name="urgency" value="Urgent" {% if selected_urgency == 'Urgent' %}checked{% endif %} required>
+                                <span class="urgency-card">
+                                    <strong>Urgent</strong>
+                                    <span>Priority 4&ndash;6 hrs</span>
+                                </span>
+                            </label>
+                            <label class="urgency-option">
+                                <input type="radio" name="urgency" value="Emergency" {% if selected_urgency == 'Emergency' %}checked{% endif %} required>
+                                <span class="urgency-card">
+                                    <strong>Emergency</strong>
+                                    <span>Immediate critical care</span>
+                                </span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div class="form-field">
+                        <label for="req-patient-name">Patient Name <span class="required-mark" aria-hidden="true">*</span></label>
+                        <input
+                            type="text"
+                            id="req-patient-name"
+                            name="patient_name"
+                            class="form-control"
+                            placeholder="e.g., Aarav Nair"
+                            value="{{ form_data.get('patient_name', '') if form_data else '' }}"
+                            required
+                        >
+                        <span class="error-msg">Please enter the patient's full name.</span>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="req-blood-group">Required Blood Group <span class="required-mark" aria-hidden="true">*</span></label>
+                            {% set selected_bg = form_data.get('blood_group', '') if form_data else '' %}
+                            <select id="req-blood-group" name="blood_group" class="form-control" required>
+                                <option value="">Select blood group</option>
+                                {% for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+                                <option value="{{ bg }}" {% if selected_bg == bg %}selected{% endif %}>{{ bg }}</option>
+                                {% endfor %}
+                            </select>
+                            <span class="error-msg">Please select a valid blood group.</span>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="req-units">Required Units <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input
+                                type="number"
+                                id="req-units"
+                                name="units"
+                                class="form-control"
+                                min="1"
+                                max="20"
+                                value="{{ form_data.get('units', '2') if form_data else '2' }}"
+                                required
+                            >
+                            <span class="error-msg">Enter between 1 and 20 units.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="req-hospital">Hospital Name <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input
+                                type="text"
+                                id="req-hospital"
+                                name="hospital_name"
+                                class="form-control"
+                                placeholder="e.g., City General Hospital"
+                                value="{{ form_data.get('hospital_name', '') if form_data else '' }}"
+                                required
+                            >
+                            <span class="error-msg">Please enter the hospital name.</span>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="req-location">Location <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input
+                                type="text"
+                                id="req-location"
+                                name="location"
+                                class="form-control"
+                                placeholder="e.g., Bengaluru"
+                                value="{{ form_data.get('location', '') if form_data else '' }}"
+                                required
+                            >
+                            <span class="error-msg">Please enter the hospital location.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="req-phone">Contact Number <span class="required-mark" aria-hidden="true">*</span></label>
+                        <input
+                            type="tel"
+                            id="req-phone"
+                            name="contact_number"
+                            class="form-control"
+                            placeholder="+91 98765 43210"
+                            autocomplete="tel"
+                            value="{{ form_data.get('contact_number', '') if form_data else '' }}"
+                            required
+                        >
+                        <span class="error-msg">Please provide a valid contact number.</span>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="req-description">Additional Description (Optional)</label>
+                        <textarea
+                            id="req-description"
+                            name="description"
+                            class="form-control"
+                            placeholder="Optional: ward number, component type (whole blood, packed RBC, platelets), or special instructions."
+                        >{{ form_data.get('description', '') if form_data else '' }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg form-submit-full">Submit Blood Request</button>
+                </form>
+            </div>
+
+            <aside>
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <h2>Compatibility Quick Guide</h2>
+                    </div>
+                    <div class="compat-list">
+                        <div class="compat-row">
+                            <strong>O&minus;</strong>
+                            <span>Universal Red Cell Donor</span>
+                        </div>
+                        <div class="compat-row">
+                            <strong>O+</strong>
+                            <span>Compatible with O+, A+, B+, AB+</span>
+                        </div>
+                        <div class="compat-row">
+                            <strong>A&minus;</strong>
+                            <span>Compatible with A&minus;, A+, AB&minus;, AB+</span>
+                        </div>
+                        <div class="compat-row">
+                            <strong>B&minus;</strong>
+                            <span>Compatible with B&minus;, B+, AB&minus;, AB+</span>
+                        </div>
+                        <div class="compat-row">
+                            <strong>AB+</strong>
+                            <span>Universal Red Cell Recipient</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <h2>Before Submitting</h2>
+                    </div>
+                    <div class="emergency-steps" style="margin-bottom: 0;">
+                        <div class="emergency-step">
+                            <span class="emergency-step-badge">1</span>
+                            <div>
+                                <strong>Verify Cross-Match</strong>
+                                <span>Confirm patient blood group &amp; component requirement with the lab.</span>
+                            </div>
+                        </div>
+                        <div class="emergency-step">
+                            <span class="emergency-step-badge">2</span>
+                            <div>
+                                <strong>Direct Ward Contact</strong>
+                                <span>Provide a reachable 24/7 hospital desk or coordinator phone number.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

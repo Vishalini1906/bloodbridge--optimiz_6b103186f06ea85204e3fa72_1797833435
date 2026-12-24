@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BloodBridge — Optimizing blood bank resources, donor coordination, and emergency blood requests using AWS EC2, DynamoDB, and IAM.">
+    <title>{% block title %}BloodBridge — Optimizing Blood Resources{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+        <div class="container nav-container">
+            <a class="brand" href="{{ url_for('home') }}" aria-label="BloodBridge home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 40 40" fill="none">
+                        <rect width="40" height="40" rx="11" fill="url(#bb-grad)"/>
+                        <path d="M20 8.5C16.2 13.8 11.5 19.6 11.5 24.8a8.5 8.5 0 0 0 17 0c0-5.2-4.7-11-8.5-16.3Z" fill="#ffffff"/>
+                        <path d="M20 19.5v8.5M15.75 23.75h8.5" stroke="#B91C1C" stroke-width="2.4" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="bb-grad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#DC2626"/>
+                                <stop offset="1" stop-color="#7F1D1D"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </span>
+                <span class="brand-text">
+                    <span class="brand-name">Blood<span>Bridge</span></span>
+                    <span class="brand-tag">Cloud Blood Network</span>
+                </span>
+            </a>
+
+            <button
+                class="nav-toggle"
+                type="button"
+                aria-label="Toggle navigation menu"
+                aria-expanded="false"
+                aria-controls="primary-navigation"
+            >
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+            </button>
+
+            <nav id="primary-navigation" class="main-nav" aria-label="Primary navigation">
+                <ul class="nav-links">
+                    <li>
+                        <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}aria-current="page" class="active"{% endif %}>
+                            Home
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('request_blood') }}" {% if request.endpoint == 'request_blood' %}aria-current="page" class="active"{% endif %}>
+                            Request Blood
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('dashboard') }}" {% if request.endpoint in ['dashboard', 'admin_dashboard', 'donor_dashboard', 'recipient_dashboard'] %}aria-current="page" class="active"{% endif %}>
+                            Dashboard
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-actions">
+                    {% if session.get('user_id') %}
+                    <span class="sample-badge" title="Signed in account">{{ session.get('user_name') }} &middot; {{ session.get('user_role') }}</span>
+                    <form action="{{ url_for('logout') }}" method="POST" style="margin: 0;">
+                        <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+                    </form>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-login {% if request.endpoint == 'login' %}active{% endif %}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>
+                        Sign In
+                    </a>
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm nav-register {% if request.endpoint == 'register' %}active{% endif %}" {% if request.endpoint == 'register' %}aria-current="page"{% endif %}>
+                        Donate Blood
+                    </a>
+                    {% endif %}
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        {% block body %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-top">
+            <div class="footer-brand-col">
+                <a class="brand footer-brand" href="{{ url_for('home') }}" aria-label="BloodBridge home">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 40 40" fill="none">
+                            <rect width="40" height="40" rx="11" fill="url(#bb-grad-footer)"/>
+                            <path d="M20 8.5C16.2 13.8 11.5 19.6 11.5 24.8a8.5 8.5 0 0 0 17 0c0-5.2-4.7-11-8.5-16.3Z" fill="#ffffff"/>
+                            <path d="M20 19.5v8.5M15.75 23.75h8.5" stroke="#991B1B" stroke-width="2.4" stroke-linecap="round"/>
+                            <defs>
+                                <linearGradient id="bb-grad-footer" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#EF4444"/>
+                                    <stop offset="1" stop-color="#991B1B"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </span>
+                    <span class="brand-text">
+                        <span class="brand-name">Blood<span>Bridge</span></span>
+                    </span>
+                </a>
+                <p class="footer-desc">
+                    Optimizing blood resource coordination between donors, hospitals, and emergency care teams with cloud-native reliability.
+                </p>
+                <div class="aws-badges" aria-label="Cloud architecture stack">
+                    <span class="tech-pill">AWS EC2</span>
+                    <span class="tech-pill">DynamoDB</span>
+                    <span class="tech-pill">IAM Security</span>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h3>Platform</h3>
+                <ul>
+                    <li><a href="{{ url_for('home') }}">Home</a></li>
+                    <li><a href="{{ url_for('register') }}">Donor Registration</a></li>
+                    <li><a href="{{ url_for('request_blood') }}">Request Blood</a></li>
+                    <li><a href="{{ url_for('dashboard') }}">Operations Dashboard</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Access</h3>
+                <ul>
+                    <li><a href="{{ url_for('login') }}">Member Sign In</a></li>
+                    <li><a href="{{ url_for('home') }}#how-it-works">How It Works</a></li>
+                    <li><a href="{{ url_for('home') }}#benefits">Donation Benefits</a></li>
+                    <li><a href="{{ url_for('home') }}#emergency-info">Emergency Protocol</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Emergency Support</h3>
+                <div class="footer-emergency-box">
+                    <p class="emergency-label">24/7 Urgent Dispatch</p>
+                    <p class="emergency-note">For critical hospital blood shortages, submit a priority request directly through the portal.</p>
+                    <a href="{{ url_for('request_blood') }}" class="footer-cta-link">Open Request Portal &rarr;</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="container footer-bottom">
+            <p>&copy; 2026 BloodBridge. Optimizing Blood Resources Using AWS EC2, DynamoDB &amp; IAM.</p>
+            <p class="footer-sample-note">College AWS Cloud Demonstration Platform &middot; Sample metrics shown for UI preview</p>
+        </div>
+    </footer>
+
+    <script>
+        (() => {
+            // Mobile navigation toggle
+            const navToggle = document.querySelector(".nav-toggle");
+            const mainNav = document.querySelector(".main-nav");
+
+            if (navToggle && mainNav) {
+                const setMenuOpen = (open) => {
+                    navToggle.setAttribute("aria-expanded", String(open));
+                    mainNav.classList.toggle("open", open);
+                };
+
+                navToggle.addEventListener("click", () => {
+                    const isOpen = navToggle.getAttribute("aria-expanded") === "true";
+                    setMenuOpen(!isOpen);
+                });
+
+                document.addEventListener("keydown", (e) => {
+                    if (e.key === "Escape" && mainNav.classList.contains("open")) {
+                        setMenuOpen(false);
+                        navToggle.focus();
+                    }
+                });
+
+                document.addEventListener("click", (e) => {
+                    if (
+                        mainNav.classList.contains("open") &&
+                        !mainNav.contains(e.target) &&
+                        !navToggle.contains(e.target)
+                    ) {
+                        setMenuOpen(false);
+                    }
+                });
+            }
+
+            // Password visibility toggles
+            document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const input = document.getElementById(btn.getAttribute("aria-controls"));
+                    if (!input) return;
+                    const isPassword = input.type === "password";
+                    input.type = isPassword ? "text" : "password";
+                    btn.setAttribute("aria-pressed", String(isPassword));
+                    btn.setAttribute("aria-label", isPassword ? "Hide password" : "Show password");
+                });
+            });
+
+            // Sync aria-invalid with :user-invalid for accessible form feedback
+            const syncAria = (el) => {
+                if (!el.matches?.("input, select, textarea")) return;
+                const invalid = el.matches(":user-invalid");
+                el.setAttribute("aria-invalid", invalid ? "true" : "false");
+            };
+
+            document.querySelectorAll("input, select, textarea").forEach(syncAria);
+            document.addEventListener("blur", (e) => syncAria(e.target), true);
+            document.addEventListener("input", (e) => {
+                if (e.target.hasAttribute("aria-invalid")) syncAria(e.target);
+            });
+            document.addEventListener("change", (e) => syncAria(e.target), true);
+            document.addEventListener("invalid", (e) => syncAria(e.target), true);
+
+            // Subtle scroll reveal for cards and sections
+            const revealEls = document.querySelectorAll(".reveal");
+            if (revealEls.length && "IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add("is-visible");
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
+
+                revealEls.forEach((el) => observer.observe(el));
+            } else {
+                revealEls.forEach((el) => el.classList.add("is-visible"));
+            }
+        })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
